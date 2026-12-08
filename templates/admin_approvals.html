@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<h2>Pending approvals</h2>
+{% if not pending %}<p class="muted">Nobody is waiting for approval.</p>{% else %}
+<div class="tablewrap"><table>
+  <thead><tr><th>Name</th><th>Role</th><th>Shop</th><th>Email</th><th>Phone</th><th>Address</th><th></th></tr></thead>
+  <tbody>
+  {% for p in pending %}
+  <tr>
+    <td data-label="Name">{{ p.name }}</td><td data-label="Role">{{ 'Shop owner' if p.role == 'owner' else 'User' }}</td><td data-label="Shop">{{ p.shop_name or '-' }}</td>
+    <td data-label="Email">{{ p.email }}</td><td data-label="Phone">{{ p.phone }}</td><td data-label="Address">{{ p.address }}, {{ p.city }}</td>
+    <td data-label="Actions" class="rowact">
+      <form method="post" action="{{ url_for('admin_decision', uid=p.id, action='approve') }}"><button class="btn small">Approve</button></form>
+      <form method="post" action="{{ url_for('admin_decision', uid=p.id, action='reject') }}" data-confirm="Reject {{ p.name }}?"><button class="btn small warn">Reject</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

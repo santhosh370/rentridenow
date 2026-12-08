@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+<h2>My bookings</h2>
+{% if not bookings %}<p class="muted">No bookings yet. <a href="{{ url_for('search') }}">Find a vehicle</a>.</p>{% else %}
+<div class="tablewrap"><table>
+  <thead><tr><th>Vehicle</th><th>Shop</th><th>From</th><th>To</th><th>Total (&#8377;)</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for b in bookings %}
+  <tr>
+    <td data-label="Vehicle">{{ b.brand }} {{ b.model }}</td><td data-label="Shop">{{ b.shop_name }}</td>
+    <td data-label="From">{{ b.start_date }}</td><td data-label="To">{{ b.end_date }}</td><td data-label="Total (&#8377;)">{{ b.total_price }}</td>
+    <td data-label="Status"><span class="tag {{ b.status }}">{{ b.status }}</span></td>
+    <td data-label="Actions" class="rowact">
+      <a href="{{ url_for('vehicle', vid=b.vehicle_id) }}#reviews">Review</a>
+      {% if b.status == 'confirmed' and b.start_date > today %}
+      <form method="post" action="{{ url_for('cancel', bid=b.id) }}" data-confirm="Cancel this booking?"><button class="link">Cancel</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

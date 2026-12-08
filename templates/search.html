@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_cards.html" import vehicle_card %}
+{% block title %}Browse vehicles{% endblock %}
+{% block content %}
+<h1 class="page-title">Find your ride</h1>
+<form method="get" class="filterbar">
+  <div class="seg" role="radiogroup" aria-label="Vehicle type">
+    {% for val, label in [('', 'All'), ('Car', 'Cars'), ('Bike', 'Bikes')] %}
+    <label><input type="radio" name="vtype" value="{{ val }}" {{ 'checked' if f.get('vtype', '') == val }}><span>{{ label }}</span></label>
+    {% endfor %}
+  </div>
+  <label class="f">Brand
+    <select name="brand"><option value="">Any brand</option>
+      {% for b in brands %}<option {{ 'selected' if f.get('brand') == b }}>{{ b }}</option>{% endfor %}
+    </select></label>
+  <label class="f">Max price per day <input name="max_price" type="number" min="0" placeholder="Any" value="{{ f.get('max_price', '') }}"></label>
+  <label class="f">From <input type="date" name="start" min="{{ today }}" value="{{ f.get('start', '') }}"></label>
+  <label class="f">To <input type="date" name="end" min="{{ today }}" value="{{ f.get('end', '') }}"></label>
+  <label class="f">Sort by
+    <select name="sort">
+      <option value="">Price, low to high</option>
+      <option value="price_desc" {{ 'selected' if f.get('sort') == 'price_desc' }}>Price, high to low</option>
+      <option value="newest" {{ 'selected' if f.get('sort') == 'newest' }}>Newest model</option>
+    </select></label>
+  {% if f.get('owner') %}<input type="hidden" name="owner" value="{{ f.get('owner') }}">{% endif %}
+  <button class="btn">Apply</button>
+  <a class="muted" href="{{ url_for('search') }}">Clear</a>
+</form>
+
+<p class="count">{{ vehicles|length }} vehicle{{ '' if vehicles|length == 1 else 's' }} available</p>
+{% if not vehicles %}
+  <div class="empty"><p>No vehicle matches these filters.</p><a class="btn small" href="{{ url_for('search') }}">Clear filters</a></div>
+{% else %}
+  <div class="grid">{% for v in vehicles %}{{ vehicle_card(v, f.get('start', ''), f.get('end', '')) }}{% endfor %}</div>
+{% endif %}
+{% endblock %}

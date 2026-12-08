@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Register your shop' if role == 'owner' else 'Create an account' }}{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-side">
+    {% if role == 'owner' %}
+      <div><h2>Put your fleet online</h2><p>List cars and bikes, receive bookings and read what customers say about you.</p></div>
+    {% else %}
+      <div><h2>Book your next ride</h2><p>Create an account, add your bank details once, and book in a minute.</p></div>
+    {% endif %}
+    <div class="lane" aria-hidden="true"></div>
+  </div>
+  <form method="post" class="auth-form form">
+    <h2>{{ 'Shop owner registration' if role == 'owner' else 'Customer registration' }}</h2>
+    <label>Full name <input name="name" value="{{ form.get('name', '') }}" required></label>
+    {% if role == 'owner' %}<label>Shop name <input name="shop_name" value="{{ form.get('shop_name', '') }}" required></label>{% endif %}
+    <label>Email <input type="email" name="email" value="{{ form.get('email', '') }}" required></label>
+    <label>Phone <input name="phone" inputmode="numeric" maxlength="10" value="{{ form.get('phone', '') }}" required></label>
+    <label>Address <input name="address" value="{{ form.get('address', '') }}" required></label>
+    <label>City <input name="city" value="{{ form.get('city', '') }}" required></label>
+    <label>Password <input type="password" name="password" minlength="6" required></label>
+    <button class="btn block">Register</button>
+    <p class="muted">The admin approves new accounts before they can log in.</p>
+  </form>
+</div>
+{% endblock %}

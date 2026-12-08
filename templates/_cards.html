@@ -1,0 +1,18 @@
+{% macro vehicle_card(v, start='', end='') %}
+<article class="vcard">
+  <a class="media" href="{{ url_for('vehicle', vid=v.id, start=start or None, end=end or None) }}">
+    {% if v.image %}<img src="{{ url_for('static', filename=v.image) }}" alt="{{ v.brand }} {{ v.model }}" loading="lazy">
+    {% else %}<span class="noimg">No photo</span>{% endif %}
+    <span class="badge">{{ v.vtype }}</span>
+  </a>
+  <div class="vbody">
+    <h3>{{ v.brand }} {{ v.model }}</h3>
+    <p class="shop">{{ v.shop_name }}, {{ v.city }}</p>
+    <div class="specs"><span>{{ v.fuel }}</span><span>{{ v.transmission }}</span><span>{{ v.seats }} seats</span></div>
+    <div class="vfoot">
+      <div class="price">&#8377;{{ '{:,}'.format(v.price_per_day) }}<small>/day</small></div>
+      {% if v.avg_rating %}<span class="rating">{{ v.avg_rating }} / 5</span>{% else %}<span class="rating none">No reviews yet</span>{% endif %}
+    </div>
+  </div>
+</article>
+{% endmacro %}

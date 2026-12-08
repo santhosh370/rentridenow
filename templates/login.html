@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth">
+  <div class="auth-side">
+    <div><h2>Welcome back</h2><p>Log in to manage your bookings, vehicles or approvals.</p></div>
+    <div class="lane" aria-hidden="true"></div>
+  </div>
+  <form method="post" class="auth-form form">
+    <h2>Log in</h2>
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <label>Email <input type="email" name="email" required autofocus></label>
+    <label>Password <input type="password" name="password" required></label>
+    <button class="btn block">Log in</button>
+    <p class="muted">Customers, shop owners and the admin all log in here. No account yet? <a href="{{ url_for('register', role='user') }}">Sign up</a></p>
+  </form>
+</div>
+{% endblock %}

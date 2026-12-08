@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My vehicles{% endblock %}
+{% block content %}
+<h2>My vehicles</h2>
+{% if not vehicles %}<p class="muted">You haven't added a vehicle yet. <a href="{{ url_for('add_vehicle') }}">Add your first one</a>.</p>{% else %}
+<div class="tablewrap"><table>
+  <thead><tr><th>Photo</th><th>Type</th><th>Brand</th><th>Model</th><th>Year</th><th>Km driven</th><th>Price per day (&#8377;)</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for v in vehicles %}
+  <tr>
+    <td data-label="Photo">{% if v.image %}<img class="thumb" src="{{ url_for('static', filename=v.image) }}" alt="">{% else %}-{% endif %}</td>
+    <td data-label="Type">{{ v.vtype }}</td><td data-label="Brand">{{ v.brand }}</td><td data-label="Model">{{ v.model }}</td><td data-label="Year">{{ v.year }}</td><td data-label="Km driven">{{ v.mileage }}</td><td data-label="Price/day (&#8377;)">{{ v.price_per_day }}</td>
+    <td data-label="Status">
+      <form method="post" action="{{ url_for('toggle_vehicle', vid=v.id) }}">
+        <button class="btn small {{ '' if v.available else 'warn' }}">{{ 'Available' if v.available else 'Not available' }}</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

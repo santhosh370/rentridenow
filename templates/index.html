@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% from "_cards.html" import vehicle_card %}
+{% block title %}RentRideNow, rent cars and bikes from local shops{% endblock %}
+
+{% block head %}
+  {% if hero_slides is defined and hero_slides|length >= 3 %}
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="preload" as="font" type="font/woff2" href="{{ url_for('static', filename='fonts/manrope-800.woff2') }}" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/hero.css') }}">
+  {% endif %}
+{% endblock %}
+
+{% block header %}
+  {% if not (hero_slides is defined and hero_slides|length >= 3) %}{{ super() }}{% endif %}
+{% endblock %}
+
+{% macro home_sections(below=false) %}
+  <form class="finder{{ ' finder-flush' if below else '' }}" action="{{ url_for('search') }}" method="get">
+    <label>Vehicle type
+      <select name="vtype"><option value="">Cars and bikes</option><option value="Car">Cars</option><option value="Bike">Bikes</option></select></label>
+    <label>Pick-up date <input type="date" name="start" min="{{ today }}"></label>
+    <label>Return date <input type="date" name="end" min="{{ today }}"></label>
+    <label>Max price per day <input type="number" name="max_price" min="0" placeholder="Any"></label>
+    <button class="btn">Find vehicles</button>
+  </form>
+  <p class="fine-print">{{ stats.vehicles }} vehicles from {{ stats.shops }} verified shops. Vehicles already booked for your dates are hidden.</p>
+
+  <section class="section">
+    <div class="section-head"><h2>Popular cars</h2><a href="{{ url_for('search', vtype='Car') }}">See all cars</a></div>
+    <div class="grid">{% for v in cars %}{{ vehicle_card(v) }}{% endfor %}</div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Popular bikes</h2><a href="{{ url_for('search', vtype='Bike') }}">See all bikes</a></div>
+    <div class="grid">{% for v in bikes %}{{ vehicle_card(v) }}{% endfor %}</div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>How booking works</h2></div>
+    <ol class="steps">
+      <li><h3>Find a vehicle</h3><p>Filter by type, brand, price and the dates you need. Only vehicles that are free show up.</p></li>
+      <li><h3>Book it</h3><p>Create an account, add your bank details once and confirm. The total is shown before you book.</p></li>
+      <li><h3>Ride and review</h3><p>After your rental, rate the vehicle. Every review is analysed so the next customer sees an honest picture.</p></li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <div class="band">
+      <div><h2>Own a rental shop?</h2><p>List your cars and bikes, track every booking and read customer feedback in one place.</p></div>
+      <a class="btn" href="{{ url_for('register', role='owner') }}">Register your shop</a>
+    </div>
+  </section>
+{% endmacro %}
+
+{% block hero %}
+  {% if not (hero_slides is defined and hero_slides|length >= 3) %}
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <h1>Cars and bikes, ready when you are</h1>
+        <p>Book from verified rental shops near you. Choose your dates, see the full price up front and pick up the same day.</p>
+        <div class="actions">
+          <a class="btn" href="{{ url_for('search') }}">Browse all vehicles</a>
+          <a class="btn ghost-light" href="{{ url_for('register', role='owner') }}">List your shop</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img class="hero-car" src="{{ url_for('static', filename='img/hero-car.png.png') }}" alt="">
+        <img class="hero-bike" src="{{ url_for('static', filename='img/hero-bike.png') }}" alt="">
+      </div>
+    </div>
+    <div class="lane" aria-hidden="true"></div>
+  </section>
+  {% endif %}
+{% endblock %}
+
+{% block main_shell %}
+  {% if hero_slides is defined and hero_slides|length >= 3 %}
+  {% set first = hero_slides[0] %}
+  <main class="hero hero--wide is-pending" id="hero-carousel" aria-roledescription="carousel" aria-label="Featured vehicles">
+    <div class="hero-dots" aria-hidden="true"></div>
+
+    <h1 class="hero-title">
+      <span class="sr-only">Ride now</span>
+      <svg class="hero-word" aria-hidden="true" viewBox="0 0 1357 198.5" preserveAspectRatio="none" overflow="visible">
+        <text x="0" y="198.5" font-family="Manrope, sans-serif" font-weight="800" font-size="275.7" fill="#ffffff">RIDE NOW</text>
+      </svg>
+    </h1>
+
+    <canvas class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-static" aria-hidden="true">
+      <img src="{{ url_for('static', filename=first.hero_image) }}" alt="">
+    </div>
+
+    <div class="hero-drag" tabindex="0" aria-label="Featured vehicles carousel. Drag or press Left and Right arrow keys to change vehicle."></div>
+
+    <header class="hero-nav">
+      <div class="hero-menu-wrap">
+        <button type="button" class="hero-menu-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="hero-menu">
+          <svg viewBox="0 0 18 14" aria-hidden="true">
+            <path d="M1 2h16M1 7h16M1 12h16"/>
+          </svg>
+        </button>
+        <div class="hero-menu" id="hero-menu" hidden>
+          <a href="{{ url_for('search') }}">Browse vehicles</a>
+          <a href="{{ url_for('register', role='owner') }}">List your shop</a>
+          <a href="{{ url_for('login') }}">Log in</a>
+        </div>
+      </div>
+
+      <a class="hero-brand" href="{{ url_for('index') }}" aria-label="RentRideNow">
+        <img src="{{ url_for('static', filename='img/brand-logo.png') }}" alt="RentRideNow">
+      </a>
+
+      {% if user and user.role == 'user' %}
+        <a class="hero-pill" href="{{ url_for('my_bookings') }}">My bookings</a>
+      {% elif user and user.role == 'owner' %}
+        <a class="hero-pill" href="{{ url_for('owner_vehicles') }}">My vehicles</a>
+      {% elif user and user.role == 'admin' %}
+        <a class="hero-pill" href="{{ url_for('admin_approvals') }}">Approvals</a>
+      {% else %}
+        <a class="hero-pill" href="{{ url_for('register', role='user') }}">Sign up</a>
+      {% endif %}
+    </header>
+
+    <div class="hero-arrows">
+      <button type="button" class="hero-arrow hero-arrow--prev" aria-label="Previous vehicle">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 8H1.6M7 2.4 1.4 8 7 13.6"/></svg>
+      </button>
+      <button type="button" class="hero-arrow hero-arrow--next" aria-label="Next vehicle">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13.4M9 2.4 14.6 8 9 13.6"/></svg>
+      </button>
+    </div>
+
+    <section class="hero-panel" aria-label="Featured vehicle details">
+      <div class="hero-panel-body">
+        <div class="hero-panel-top">
+          <h2 class="hero-panel-title" id="hp-title">{{ first.brand }} {{ first.model }}</h2>
+          <a class="hero-book-btn" id="hp-book" href="{{ url_for('vehicle', vid=first.id) }}">Book now</a>
+        </div>
+        <dl class="hero-specs">
+          <div><dt>Price per day</dt><dd id="hp-price">&#8377;{{ '{:,}'.format(first.price_per_day) }}</dd></div>
+          <div><dt>Fuel</dt><dd id="hp-fuel">{{ first.fuel }}</dd></div>
+          <div><dt>Transmission</dt><dd id="hp-gear">{{ first.transmission }}</dd></div>
+          <div><dt>Seats</dt><dd id="hp-seats">{{ first.seats }}</dd></div>
+          <div><dt>Km driven</dt><dd id="hp-km">{{ '{:,}'.format(first.mileage) }} km</dd></div>
+          <div><dt>Rating</dt><dd id="hp-rating">{{ (first.avg_rating ~ ' / 5') if first.avg_rating else 'No reviews yet' }}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <p class="sr-only" id="hero-live" aria-live="polite"></p>
+  </main>
+
+  <div class="wrap home-below">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {{ home_sections(below=true) }}
+  </div>
+
+  <script type="application/json" id="hero-data">{{ hero_slides|tojson }}</script>
+  <script>window.HERO_STATIC_BASE = {{ url_for('static', filename='')|tojson }};</script>
+  <script src="{{ url_for('static', filename='js/hero-math.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/hero.js') }}" defer></script>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  {% if not (hero_slides is defined and hero_slides|length >= 3) %}
+    {{ home_sections(below=false) }}
+  {% endif %}
+{% endblock %}

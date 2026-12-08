@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}All bookings{% endblock %}
+{% block content %}
+<h2>All bookings</h2>
+{% if not bookings %}<p class="muted">No bookings yet.</p>{% else %}
+<div class="tablewrap"><table>
+  <thead><tr><th>#</th><th>Vehicle</th><th>Shop</th><th>Customer</th><th>From</th><th>To</th><th>Total (&#8377;)</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for b in bookings %}
+  <tr><td data-label="#">{{ b.id }}</td><td data-label="Vehicle">{{ b.brand }} {{ b.model }}</td><td data-label="Shop">{{ b.shop_name }}</td><td data-label="Customer">{{ b.customer }}</td>
+      <td data-label="From">{{ b.start_date }}</td><td data-label="To">{{ b.end_date }}</td><td data-label="Total (&#8377;)">{{ b.total_price }}</td>
+      <td data-label="Status"><span class="tag {{ b.status }}">{{ b.status }}</span></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

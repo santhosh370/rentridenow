@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Nearby shops{% endblock %}
+{% block content %}
+<h2>Rental shops</h2>
+<form method="get" class="inline-form">
+  <input name="city" value="{{ city }}" placeholder="City">
+  <button class="btn small">Search city</button>
+</form>
+{% if not shops %}<p class="muted">No approved shops in "{{ city }}" yet.</p>{% endif %}
+<div class="grid">
+  {% for s in shops %}
+  <article class="card">
+    <h3>{{ s.shop_name }}</h3>
+    <p class="muted">{{ s.address }}, {{ s.city }}<br>{{ s.phone }}</p>
+    <p>{{ s.vehicle_count }} vehicle{{ '' if s.vehicle_count == 1 else 's' }} available</p>
+    {% if s.review_count %}
+      <p>Rated {{ s.avg_rating }}/5, {{ (s.positive_count * 100 / s.review_count)|round|int }}% positive reviews</p>
+    {% else %}<p class="muted">No reviews yet</p>{% endif %}
+    <a class="btn small" href="{{ url_for('search', owner=s.id) }}">See vehicles</a>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

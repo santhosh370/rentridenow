@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Bank account{% endblock %}
+{% block content %}
+<div class="split wide">
+  <form method="post" class="card form">
+    <h3>{{ 'Add an account to receive payments' if user.role == 'owner' else 'Add an account to pay from' }}</h3>
+    <label>Account holder name <input name="holder_name" required></label>
+    <label>Bank name <input name="bank_name" required></label>
+    <label>IFSC code <input name="ifsc" maxlength="11" placeholder="SBIN0001234" required></label>
+    <label>Account number <input name="account_number" inputmode="numeric" autocomplete="off" required></label>
+    <button class="btn">Save account</button>
+    <p class="muted">We keep only the last 4 digits of the number.</p>
+  </form>
+  <section>
+    <h3>Saved accounts</h3>
+    {% for a in accounts %}
+    <div class="card row">
+      <div><strong>{{ a.bank_name }}</strong><br>{{ a.holder_name }}, ending {{ a.last4 }}<br><span class="muted">{{ a.ifsc }}</span></div>
+      <form method="post" action="{{ url_for('delete_account', aid=a.id) }}" data-confirm="Remove this account?"><button class="link">Remove</button></form>
+    </div>
+    {% else %}<p class="muted">No accounts saved yet.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

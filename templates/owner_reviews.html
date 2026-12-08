@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Reviews{% endblock %}
+{% block content %}
+<h2>Customer reviews</h2>
+<p>
+  <span class="tag positive">{{ counts.positive }} positive</span>
+  <span class="tag neutral">{{ counts.neutral }} neutral</span>
+  <span class="tag negative">{{ counts.negative }} negative</span>
+</p>
+{% for r in reviews %}
+<div class="card review">
+  <strong>{{ r.brand }} {{ r.model }}</strong> &middot; {{ r.name }} &middot; {{ r.rating }}/5
+  <span class="tag {{ r.sentiment }}">{{ r.sentiment }}</span>
+  <p>{{ r.comment }}</p>
+</div>
+{% else %}<p class="muted">No reviews yet.</p>{% endfor %}
+{% endblock %}

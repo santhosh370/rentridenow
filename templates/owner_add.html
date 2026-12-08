@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Add vehicle{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="card form narrow">
+  <h2>Add a vehicle</h2>
+  <label>Vehicle type
+    <select name="vtype">{% for t in ['Car', 'Bike'] %}<option {{ 'selected' if form.get('vtype') == t }}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Brand <input name="brand" value="{{ form.get('brand', '') }}" required></label>
+  <label>Model <input name="model" value="{{ form.get('model', '') }}" required></label>
+  <label>Model year <input name="year" type="number" value="{{ form.get('year', '') }}" required></label>
+  <label>Registration number <input name="reg_no" value="{{ form.get('reg_no', '') }}" required></label>
+  <label>Fuel
+    <select name="fuel">{% for t in ['Petrol', 'Diesel', 'Electric', 'CNG'] %}<option {{ 'selected' if form.get('fuel') == t }}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Transmission
+    <select name="transmission">{% for t in ['Manual', 'Automatic'] %}<option {{ 'selected' if form.get('transmission') == t }}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Seats <input name="seats" type="number" min="1" max="9" value="{{ form.get('seats', '') }}" required></label>
+  <label>Kilometres driven <input name="mileage" type="number" min="0" value="{{ form.get('mileage', '') }}" required></label>
+  <label>Price per day (&#8377;) <input name="price_per_day" type="number" min="1" value="{{ form.get('price_per_day', '') }}" required></label>
+  <label>Vehicle colour <input name="colour" type="color" value="{{ form.get('colour', '#2b2e33') }}"></label>
+  <label>Photo (png, jpg or webp, max 2 MB) <input type="file" name="image" accept="image/*"></label>
+  <label>Hero carousel image (optional transparent PNG or SVG, max 2 MB) <input type="file" name="hero_image" accept=".png,.svg,image/png,image/svg+xml"></label>
+  <button class="btn">Save vehicle</button>
+</form>
+{% endblock %}

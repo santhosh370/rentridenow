@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ v.brand }} {{ v.model }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('search') }}">Back to all vehicles</a>
+<div class="detail">
+  <div>
+    <div class="detail-media">
+      {% if v.image %}<img src="{{ url_for('static', filename=v.image) }}" alt="{{ v.brand }} {{ v.model }}">{% else %}<span class="noimg">No photo</span>{% endif %}
+    </div>
+    <div class="titlebar">
+      <div>
+        <h1>{{ v.brand }} {{ v.model }}</h1>
+        <p class="muted">{{ v.shop_name }}, {{ v.city }}</p>
+      </div>
+      {% if v.avg_rating %}<div class="score">{{ v.avg_rating }} / 5<small>{{ reviews|length }} review{{ '' if reviews|length == 1 else 's' }}</small></div>{% endif %}
+    </div>
+
+    <dl class="facts">
+      <div><dt>Type</dt><dd>{{ v.vtype }}</dd></div>
+      <div><dt>Model year</dt><dd>{{ v.year }}</dd></div>
+      <div><dt>Fuel</dt><dd>{{ v.fuel }}</dd></div>
+      <div><dt>Transmission</dt><dd>{{ v.transmission }}</dd></div>
+      <div><dt>Seats</dt><dd>{{ v.seats }}</dd></div>
+      <div><dt>Driven</dt><dd>{{ '{:,}'.format(v.mileage) }} km</dd></div>
+    </dl>
+
+    <section class="panel">
+      <h3>Pick-up location</h3>
+      <p style="margin:0">{{ v.shop_name }}<br>{{ v.address }}, {{ v.city }}<br><span class="muted">Phone {{ v.phone }}</span></p>
+    </section>
+
+    <section class="panel" id="reviews">
+      <h3>Reviews ({{ reviews|length }})</h3>
+      {% if positive_pct is not none %}<p class="muted">{{ positive_pct }}% of reviews are positive</p>{% endif %}
+      {% for r in reviews %}
+        <div class="review">
+          <strong>{{ r.name }}</strong>, {{ r.rating }}/5 <span class="tag {{ r.sentiment }}">{{ r.sentiment }}</span>
+          <p>{{ r.comment }}</p>
+        </div>
+      {% else %}
+        <p class="muted">No reviews yet.</p>
+      {% endfor %}
+
+      {% if can_review %}
+      <form method="post" action="{{ url_for('review', vid=v.id) }}" class="form review-form">
+        <h4>Write a review</h4>
+        <label>Rating
+          <select name="rating">{% for n in [5, 4, 3, 2, 1] %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></label>
+        <label>Your experience <textarea name="comment" rows="3" required></textarea></label>
+        <button class="btn small">Post review</button>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="panel book">
+    <div class="price">&#8377;{{ '{:,}'.format(v.price_per_day) }}<small>/day</small></div>
+    {% if not v.available %}
+      <p class="muted">The shop has marked this vehicle as not available right now.</p>
+    {% elif user and user.role == 'user' %}
+      <form method="post" action="{{ url_for('book', vid=v.id) }}" class="form" id="booking-form" data-price="{{ v.price_per_day }}">
+        <label>Pick-up date <input type="date" name="start" min="{{ today }}" value="{{ f.get('start', '') }}" required></label>
+        <label>Return date <input type="date" name="end" min="{{ today }}" value="{{ f.get('end', '') }}" required></label>
+        <div class="total" id="total">Choose your dates to see the total.</div>
+        <button class="btn block">Confirm booking</button>
+      </form>
+    {% elif user %}
+      <p class="muted">Bookings are made from a customer account. You are logged in as {{ 'a shop owner' if user.role == 'owner' else 'the admin' }}.</p>
+    {% else %}
+      <p class="muted">Log in or create a free account to book this vehicle.</p>
+      <a class="btn block" href="{{ url_for('login', next=url_for('vehicle', vid=v.id, start=f.get('start') or None, end=f.get('end') or None)) }}">Log in to book</a>
+      <p class="muted" style="text-align:center;margin-bottom:0">New here? <a href="{{ url_for('register', role='user') }}">Create an account</a></p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
